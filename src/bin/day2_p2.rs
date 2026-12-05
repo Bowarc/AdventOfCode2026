@@ -1,7 +1,3 @@
-fn main() {
-    p2()
-}
-
 const WAY: &str = "roygbv";
 
 fn pos_of(s: char) -> usize {
@@ -16,29 +12,8 @@ fn distance_of(current: char, s: char) -> usize {
     r
 }
 
-fn p1() {
-    let program = std::fs::read_to_string("input")
-        .unwrap()
-        .chars()
-        .filter(|c| WAY.contains(*c))
-        .collect::<String>();
-
-    // let program = "roygbv";
-
-    let mut out = 0;
-
-    let mut current = 'r';
-
-    for i in program.chars() {
-        out += distance_of(current, i);
-        current = i;
-    }
-
-    println!("{out}");
-}
-
-fn p2() {
-    let program = std::fs::read_to_string("input")
+fn main() {
+    let program = aoc::read_buffered_with_hint("day2")
         .unwrap()
         .chars()
         .filter(|c| WAY.contains(*c))

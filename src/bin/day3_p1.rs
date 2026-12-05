@@ -1,27 +1,13 @@
+const TREE: &char = &'#';
+
 fn main() {
-    p1()
+    v1()
+    // v2()
 }
 
-fn read_buffered_with_hint(path: &str) -> std::io::Result<String> {
-    use std::fs::File;
-    use std::io::{BufReader, Read as _};
-    let file = File::open(path)?;
-    let metadata = file.metadata()?;
-    let size = usize::try_from(metadata.len()).map_err(|_| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "File is too large to fit in memory on this platform",
-        )
-    })?;
-
-    let mut reader = BufReader::with_capacity(64 * 1024, file); // 64KB buffer
-    let mut buffer = Vec::with_capacity(size); // Pre-allocate
-    reader.read_to_end(&mut buffer)?;
-    Ok(unsafe{String::from_utf8_unchecked(buffer)})
-}
-fn p1() {
+fn v1() {
     // let input = std::fs::read_to_string("input").unwrap();
-    let input = read_buffered_with_hint("input").unwrap();
+    let input = aoc::read_buffered_with_hint("day3").unwrap();
     let map = input
         .lines()
         .map(|l| l.chars().collect::<Vec<char>>())
@@ -38,7 +24,7 @@ fn p1() {
 
     // (pt.y * self.size.x + pt.x) as u64
 
-    let istree = |x: usize, y: usize| -> Option<bool> { Some(map.get(y)?.get(x)? == &'#') };
+    let istree = |x: usize, y: usize| -> Option<bool> { Some(map.get(y)?.get(x)? == TREE) };
 
     let mut out = 0;
 
@@ -70,9 +56,9 @@ fn p1() {
     println!("{out}, {}", time::format(&t1.elapsed().unwrap(), -1));
 }
 
-fn p1_v2() {
+fn v2() {
     // let input = std::fs::read_to_string("input").unwrap();
-    let input = read_buffered_with_hint("input").unwrap();
+    let input = aoc::read_buffered_with_hint("day3").unwrap();
     //     let input = "#...#
     // .....
     // .....
@@ -87,19 +73,18 @@ fn p1_v2() {
 
     // (pt.y * self.size.x + pt.x) as u64
 
-    let istree = |x: usize, y: usize| -> Option<bool> { Some(map.get(y)?.get(x)? == &'#') };
+    let istree = |x: usize, y: usize| -> Option<bool> { Some(map.get(y)?.get(x)? == TREE) };
 
     let mut out = 0;
     let mut startx = Vec::new();
 
     for (y, line) in input.lines().enumerate() {
-        for (x, c) in line.chars().enumerate() {
-            if c != '#' {
-                continue;
-            }
-
-            startx.push(x);
-        }
+        startx = line
+            .chars()
+            .enumerate()
+            .filter(|(_, c)| c == TREE)
+            .map(|(i, _)| i)
+            .collect();
         for (i, x) in startx.iter().enumerate() {
             for x2 in startx.iter().skip(i + 1) {
                 let d = x2 - x;
@@ -116,7 +101,7 @@ fn p1_v2() {
                 }
             }
         }
-        startx.clear();
+        // startx.clear();
     }
     println!("{out}, {}", time::format(&t1.elapsed().unwrap(), -1));
 }
